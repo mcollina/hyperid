@@ -57,11 +57,12 @@ Returns a function to generate unique ids.
 The function can accept one of the following parameters:
 - `fixedLength: Boolean`
 If *fixedLength* is `true` the function will always generate an id
-that is 33 characters in length, by default `fixedLength` is `false`.
+that is 33 characters in length (47 characters with `format: 'dash'`), by default `fixedLength` is `false`.
 - `options: Object`
 If `{ fixedLength: true }` is passed in, the function will always generate an id
-that is 33 characters in length, by default `fixedLength` is `false`.
+that is 33 characters in length (47 characters with `format: 'dash'`), by default `fixedLength` is `false`.
 If `{ urlSafe: true }` is passed in, the function will generate url safe ids according to RFC4648.
+If `{ format: 'dash' }` is passed in, the function will retain the dashed UUID format instead of encoding it as base64.
 If `{ startFrom: <int> }` is passed in, the first counter will start from that
 number, which must be between 0 and 2147483647. Fractions are discarded, only the
 integer part matters.
@@ -80,6 +81,7 @@ If `maxInt` is provided in options, then it will regenerated every `maxInt`, els
 
 Decode the unique id into its two components, a `uuid` and a counter.
 If you are generating *url safe* ids, you must pass `{ urlSafe: true }` as option.
+If you are generating *dash format* ids with the exported `hyperid.decode` function, you must pass `{ format: 'dash' }` as option. `instance.decode` uses the instance format automatically.
 It returns:
 
 ```js

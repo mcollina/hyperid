@@ -8,6 +8,7 @@ declare namespace hyperid {
     fixedLength?: boolean
     startFrom?: number
     maxInt?: number
+    format?: 'base64' | 'dash'
   }
 
   interface Instance {

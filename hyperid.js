@@ -25,10 +25,17 @@ function hyperid (opts) {
     fixedLength = !!opts.fixedLength
   }
 
-  generate.uuid = uuidv4()
-  generate.decode = decode
+  const format = opts.format || 'base64'
+  if (format !== 'base64' && format !== 'dash') {
+    throw new Error(`format must be either "base64" or "dash". received ${opts.format}`)
+  }
 
-  let id = baseId(generate.uuid, urlSafe)
+  generate.uuid = uuidv4()
+  generate.decode = function (id, decodeOpts) {
+    return decode(id, Object.assign({ format }, decodeOpts))
+  }
+
+  let id = baseId(generate.uuid, urlSafe, format)
   let count = Math.floor(opts.startFrom || 0)
 
   if (isNaN(maxInt)) throw new Error(`maxInt must be a number. recieved ${opts.maxInt}`)
@@ -47,7 +54,7 @@ function hyperid (opts) {
     let result
     if (count === maxInt) {
       generate.uuid = uuidv4()
-      id = baseId(generate.uuid, urlSafe) // rebase
+      id = baseId(generate.uuid, urlSafe, format) // rebase
       count = 0
     }
     if (fixedLength) {
@@ -60,7 +67,11 @@ function hyperid (opts) {
   }
 }
 
-function baseId (id, urlSafe) {
+function baseId (id, urlSafe, format) {
+  if (format === 'dash') {
+    return id + '-'
+  }
+
   const base64Id = Buffer.concat([Buffer.from(id.replace(/-/g, ''), 'hex'), base64Padding]).toString('base64')
   if (urlSafe) {
     return base64Id.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '-')
@@ -76,6 +87,21 @@ function unparseUuid (buf) {
 function decode (id, opts) {
   opts = opts || {}
   const urlSafe = !!opts.urlSafe
+
+  if (opts.format === 'dash') {
+    const lastDashIndex = id.lastIndexOf('-')
+    const uuidPart = id.substring(0, lastDashIndex)
+    const countPart = Number(id.substring(lastDashIndex + 1))
+
+    if (lastDashIndex !== 36 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(uuidPart) || isNaN(countPart)) {
+      return null
+    }
+
+    return {
+      uuid: uuidPart,
+      count: countPart
+    }
+  }
 
   if (urlSafe) {
     id = id.replace(/-([^-]*)$/, '/' + '$1')
