@@ -192,3 +192,53 @@ test('opts.maxInt - pass valid value, both startFrom and maxInt are equal, throw
       : t.fail('this is not the error you\'re looking for')
   }
 })
+
+test('generate and decode dash format ids', function (t) {
+  t.plan(4)
+
+  const instance = hyperid({ format: 'dash' })
+  const id = instance()
+
+  t.equal(id, `${instance.uuid}-0`)
+  t.deepEqual(hyperid.decode(id, { format: 'dash' }), {
+    uuid: instance.uuid,
+    count: 0
+  }, 'decode')
+  t.deepEqual(instance.decode(instance()), {
+    uuid: instance.uuid,
+    count: 1
+  }, 'decode from an instance')
+  t.equal(instance.decode(instance()).count, 2, 'instance decode uses the instance format')
+})
+
+test('dash format ids are correct length when fixedLength set to true', function (t) {
+  t.plan(2)
+
+  const instance = hyperid({ format: 'dash', fixedLength: true })
+  const id = instance()
+
+  t.equal(id.length, 47)
+  t.deepEqual(instance.decode(id), {
+    uuid: instance.uuid,
+    count: 0
+  })
+})
+
+test('invalid dash format id does not decode', function (t) {
+  t.plan(1)
+
+  t.equal(hyperid.decode('not-a-valid-id', { format: 'dash' }), null)
+})
+
+test('opts.format - pass invalid value, throws friendly error', function (t) {
+  t.plan(1)
+
+  try {
+    hyperid({ format: 'uuid' })
+    t.fail('did not throw an expected error')
+  } catch (e) {
+    e.message.match(/format must be either/)
+      ? t.pass('thrown as expected')
+      : t.fail('this is not the error you\'re looking for')
+  }
+})
